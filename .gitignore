@@ -21,3 +21,6 @@ backend/*.pyc
 # General
 .DS_Store
 .env
+# Python virtual environments in root
+venv/
+venv310/
