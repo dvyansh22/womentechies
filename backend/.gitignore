@@ -1,5 +1,6 @@
-# Python environment and dependencies
+# ===== Python =====
 venv/
+venv310/
 env/
 __pycache__/
 *.py[cod]
@@ -7,54 +8,67 @@ __pycache__/
 *.so
 .Python
 
-# IDEs
+# ===== IDE =====
 .vscode/
 .idea/
 *.swp
 *.swo
 *~
-.DS_Store
 
-# Database
+# ===== Database =====
 *.db
 *.sqlite
 *.sqlite3
 
-# Logs
+# ===== Logs =====
 logs/
 *.log
 
-# Environment variables
+# ===== Environment files =====
 .env
-.env.local
-.env.*.local
+.env.*
+*.env
 
-# ML Models
-ml/model.pkl
+# ===== ML Models =====
 ml/*.pkl
 
-# Blockchain
-contracts/deployment.json
+# ===== Blockchain =====
 contracts/*.abi
+contracts/*.json
 
-# Cache
+# ===== Cache / Testing =====
 .pytest_cache/
 .coverage
 htmlcov/
-
-# Build artifacts
-build/
-dist/
-*.egg-info/
-
-# OS
-.DS_Store
-Thumbs.db
-
-# Testing
 .tox/
 .hypothesis/
 
-# Temporary files
+# ===== Build (Python) =====
+dist/
+*.egg-info/
+
+# ===== Flutter (IMPORTANT) =====
+.dart_tool/
+.packages
+.pub/
+.pub-cache/
+build/
+coverage/
+
+# Android
+android/.gradle/
+android/app/build/
+android/local.properties
+
+# iOS
+ios/Pods/
+ios/.symlinks/
+ios/Flutter/.last_build_id
+
+# ===== OS =====
+.DS_Store
+Thumbs.db
+
+# ===== Temp =====
 *.tmp
 *.bak
