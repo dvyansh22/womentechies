@@ -178,6 +178,12 @@ class SosScreen extends StatelessWidget {
                         style: theme.textTheme.bodyLarge,
                       ),
                     ],
+                    const SizedBox(height: 14),
+                    OutlinedButton.icon(
+                      onPressed: provider.markSafe,
+                      icon: const Icon(Icons.verified_user_outlined),
+                      label: const Text('Mark safe'),
+                    ),
                   ],
                 ),
               ),

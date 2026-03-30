@@ -16,6 +16,19 @@
 	<string>Suraksha</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleTypeRole</key>
+			<string>Editor</string>
+			<key>CFBundleURLName</key>
+			<string>com.suraksha.app</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>suraksha</string>
+			</array>
+		</dict>
+	</array>
 	<key>CFBundleShortVersionString</key>
 	<string>$(FLUTTER_BUILD_NAME)</string>
 	<key>CFBundleSignature</key>
@@ -32,6 +45,10 @@
 	<string>Suraksha uses the microphone for optional SOS recordings and audio evidence capture.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Suraksha accesses your photo library so you can attach screenshots and images as evidence.</string>
+	<key>NSUserActivityTypes</key>
+	<array>
+		<string>com.suraksha.widget.sos</string>
+	</array>
 	<key>UILaunchStoryboardName</key>
 	<string>LaunchScreen</string>
 	<key>UIMainStoryboardFile</key>

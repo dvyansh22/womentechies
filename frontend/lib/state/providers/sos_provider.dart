@@ -2,12 +2,12 @@ import 'package:flutter/foundation.dart';
 
 import '../../core/config/app_config.dart';
 import '../../core/services/location_service.dart';
-import '../../features/sos/sos_controller.dart';
+import '../../features/sos/sos_trigger_logic.dart';
 
 class SosProvider extends ChangeNotifier {
-  SosProvider({required this.controller});
+  SosProvider({required this.logic});
 
-  final SosController controller;
+  final SosTriggerLogic logic;
 
   bool _isLoading = false;
   bool _countdownEnabled = true;
@@ -48,7 +48,7 @@ class SosProvider extends ChangeNotifier {
     _cancelRequested = true;
   }
 
-  Future<bool> triggerEmergency() async {
+  Future<bool> triggerEmergency({bool launchedFromWidget = false}) async {
     _errorMessage = null;
     _statusMessage = null;
     _cancelRequested = false;
@@ -74,8 +74,9 @@ class SosProvider extends ChangeNotifier {
     notifyListeners();
 
     try {
-      final result = await controller.activateSOS(
+      final result = await logic.triggerEmergency(
         sendSmsFallback: _sendSmsFallback,
+        launchedFromWidget: launchedFromWidget,
       );
       _lastLocation = result.location;
       _statusMessage = result.message;
@@ -89,5 +90,12 @@ class SosProvider extends ChangeNotifier {
       _remainingSeconds = 0;
       notifyListeners();
     }
+  }
+
+  Future<void> markSafe() async {
+    await logic.resetWidgetStatus();
+    _statusMessage = 'Status reset to Safe.';
+    _errorMessage = null;
+    notifyListeners();
   }
 }

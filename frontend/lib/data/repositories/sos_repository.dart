@@ -6,11 +6,13 @@ class SosDispatchResponse {
   const SosDispatchResponse({
     required this.success,
     required this.message,
+    required this.usedOfflineFallback,
     this.ticketId,
   });
 
   final bool success;
   final String message;
+  final bool usedOfflineFallback;
   final String? ticketId;
 }
 
@@ -30,18 +32,21 @@ class SosRepository {
             response['message']?.toString() ??
             'SOS shared with the emergency response channel.',
         ticketId: response['ticketId']?.toString(),
+        usedOfflineFallback: false,
       );
     } on ApiException {
       return const SosDispatchResponse(
         success: true,
         message: 'SOS queued in demo mode while backend connectivity recovers.',
         ticketId: 'demo-ticket',
+        usedOfflineFallback: true,
       );
     } on Exception {
       return const SosDispatchResponse(
         success: true,
         message: 'SOS queued in demo mode while backend connectivity recovers.',
         ticketId: 'demo-ticket',
+        usedOfflineFallback: true,
       );
     }
   }

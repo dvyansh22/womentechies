@@ -9,12 +9,14 @@ class SosActionResult {
     required this.message,
     required this.location,
     required this.smsResult,
+    required this.usedOfflineMode,
     this.ticketId,
   });
 
   final String message;
   final UserLocation location;
   final SmsDispatchResult smsResult;
+  final bool usedOfflineMode;
   final String? ticketId;
 }
 
@@ -64,6 +66,7 @@ class SosController {
       message: message,
       location: location,
       smsResult: smsResult,
+      usedOfflineMode: response.usedOfflineFallback,
       ticketId: response.ticketId,
     );
   }
