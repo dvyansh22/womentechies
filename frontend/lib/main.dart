@@ -73,15 +73,24 @@ class _SurakshaAppState extends State<SurakshaApp> {
   );
   late final AuthProvider _authProvider = AuthProvider(
     controller: AuthController(
-      repository: AuthRepository(storageService: _storageService),
+      repository: AuthRepository(
+        storageService: _storageService,
+        apiService: _apiService,
+      ),
     ),
   );
   late final MapProvider _mapProvider = MapProvider(
-    repository: SafetyRepository(apiService: _apiService),
+    repository: SafetyRepository(
+      apiService: _apiService,
+      locationService: LocationService(),
+    ),
   );
   late final NotificationProvider _notificationProvider = NotificationProvider(
     controller: NotificationController(
-      service: NotificationService(apiService: _apiService),
+      service: NotificationService(
+        apiService: _apiService,
+        storageService: _storageService,
+      ),
     ),
   );
   final DeepLinkHandler _deepLinkHandler = DeepLinkHandler();

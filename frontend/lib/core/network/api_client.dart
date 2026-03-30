@@ -29,6 +29,13 @@ class ApiClient {
     return _decode(response);
   }
 
+  Future<dynamic> delete(String path) async {
+    final response = await _client
+        .delete(_uri(path), headers: _headers)
+        .timeout(Env.apiTimeout);
+    return _decode(response);
+  }
+
   Uri _uri(String path) => Uri.parse('$baseUrl$path');
 
   Map<String, String> get _headers => const {

@@ -1,0 +1,60 @@
+# Python environment and dependencies
+venv/
+env/
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+
+# IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Database
+*.db
+*.sqlite
+*.sqlite3
+
+# Logs
+logs/
+*.log
+
+# Environment variables
+.env
+.env.local
+.env.*.local
+
+# ML Models
+ml/model.pkl
+ml/*.pkl
+
+# Blockchain
+contracts/deployment.json
+contracts/*.abi
+
+# Cache
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Build artifacts
+build/
+dist/
+*.egg-info/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Testing
+.tox/
+.hypothesis/
+
+# Temporary files
+*.tmp
+*.bak

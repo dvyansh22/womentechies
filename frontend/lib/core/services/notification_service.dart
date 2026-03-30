@@ -1,5 +1,6 @@
 import '../network/api_client.dart';
 import '../network/api_service.dart';
+import 'storage_service.dart';
 
 class SafetyNotification {
   const SafetyNotification({
@@ -41,24 +42,41 @@ class SafetyNotification {
       message: json['message']?.toString() ?? 'Stay alert around your route.',
       type: json['type']?.toString() ?? 'info',
       createdAt:
-          DateTime.tryParse(json['createdAt']?.toString() ?? '') ??
+          DateTime.tryParse(
+            json['createdAt']?.toString() ?? json['timestamp']?.toString() ?? '',
+          ) ??
           DateTime.now(),
-      isRead: json['isRead'] == true,
+      isRead: json['isRead'] == true || json['is_read'] == true,
       ctaLabel: json['ctaLabel']?.toString(),
     );
   }
 }
 
 class NotificationService {
-  NotificationService({required this.apiService});
+  NotificationService({
+    required this.apiService,
+    required this.storageService,
+  });
 
   final ApiService apiService;
+  final StorageService storageService;
 
   Future<List<SafetyNotification>> fetchNotifications() async {
+    final currentUser = await storageService.getCurrentUser();
+    final userId = int.tryParse(currentUser?.id ?? '');
+    if (userId == null) {
+      return _seededNotifications();
+    }
+
     try {
-      final response = await apiService.fetchNotifications();
-      if (response.isNotEmpty) {
-        return response.map(SafetyNotification.fromJson).toList();
+      final response = await apiService.fetchNotifications(userId: userId);
+      final data = _extractMap(response['data']);
+      final notifications = data['notifications'];
+      if (notifications is List) {
+        return notifications
+            .whereType<Map>()
+            .map((item) => SafetyNotification.fromJson(item.cast<String, dynamic>()))
+            .toList();
       }
     } on ApiException {
       // Fall back to demo content for local showcase mode.
@@ -71,6 +89,32 @@ class NotificationService {
 
   Future<void> requestPermissions() {
     return Future<void>.delayed(const Duration(milliseconds: 100));
+  }
+
+  Future<void> markAllRead(List<SafetyNotification> notifications) async {
+    for (final notification in notifications.where((item) => !item.isRead)) {
+      final notificationId = int.tryParse(notification.id);
+      if (notificationId == null) {
+        continue;
+      }
+      try {
+        await apiService.markNotificationRead(
+          notificationId: notificationId.toString(),
+        );
+      } on Exception {
+        // Keep UI responsive even if a single notification fails.
+      }
+    }
+  }
+
+  Map<String, dynamic> _extractMap(dynamic value) {
+    if (value is Map<String, dynamic>) {
+      return value;
+    }
+    if (value is Map) {
+      return value.cast<String, dynamic>();
+    }
+    return <String, dynamic>{};
   }
 
   List<SafetyNotification> _seededNotifications() {

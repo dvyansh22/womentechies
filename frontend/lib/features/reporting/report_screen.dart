@@ -4,6 +4,7 @@ import '../../core/config/env.dart';
 import '../../core/network/api_client.dart';
 import '../../core/network/api_service.dart';
 import '../../core/services/location_service.dart';
+import '../../core/services/storage_service.dart';
 import '../../core/utils/helpers.dart';
 import '../../core/widgets/custom_button.dart';
 import '../../core/widgets/custom_textfield.dart';
@@ -27,6 +28,7 @@ class _ReportScreenState extends State<ReportScreen> {
   final ReportController _controller = ReportController(
     repository: IncidentRepository(
       apiService: ApiService(client: ApiClient(baseUrl: Env.baseUrl)),
+      storageService: StorageService.instance,
     ),
     locationService: LocationService(),
   );

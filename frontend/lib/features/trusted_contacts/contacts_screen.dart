@@ -1,8 +1,13 @@
 import 'package:flutter/material.dart';
 
+import '../../core/config/env.dart';
+import '../../core/network/api_client.dart';
+import '../../core/network/api_service.dart';
 import '../../core/services/storage_service.dart';
+import '../../core/utils/helpers.dart';
 import '../../core/widgets/custom_button.dart';
 import '../../data/models/contact_model.dart';
+import '../../data/repositories/sos_repository.dart';
 import '../../routes/app_routes.dart';
 import '../sos/sos_button_widget.dart';
 
@@ -14,6 +19,10 @@ class ContactsScreen extends StatefulWidget {
 }
 
 class _ContactsScreenState extends State<ContactsScreen> {
+  final SosRepository _repository = SosRepository(
+    apiService: ApiService(client: ApiClient(baseUrl: Env.baseUrl)),
+  );
+
   List<ContactModel> _contacts = const <ContactModel>[];
   bool _loading = true;
 
@@ -35,11 +44,27 @@ class _ContactsScreenState extends State<ContactsScreen> {
   }
 
   Future<void> _deleteContact(ContactModel contact) async {
-    final updated = _contacts
-        .where((item) => item.id != contact.id)
-        .toList(growable: false);
-    await StorageService.instance.saveTrustedContacts(updated);
-    await _loadContacts();
+    try {
+      await _repository.deleteEmergencyContact(contact);
+      final updated = _contacts
+          .where((item) => item.id != contact.id)
+          .toList(growable: false);
+      await StorageService.instance.saveTrustedContacts(updated);
+      await _loadContacts();
+      if (!mounted) {
+        return;
+      }
+      AppHelpers.showAppSnackBar(context, 'Trusted contact removed.');
+    } catch (_) {
+      if (!mounted) {
+        return;
+      }
+      AppHelpers.showAppSnackBar(
+        context,
+        'Unable to remove the contact right now.',
+        isError: true,
+      );
+    }
   }
 
   @override
@@ -136,7 +161,7 @@ class _ContactsScreenState extends State<ContactsScreen> {
                             ),
                             const SizedBox(height: 4),
                             Text(
-                              '${contact.relationship} • ${contact.phone}',
+                              '${contact.relationship} - ${contact.phone}',
                               style: theme.textTheme.bodyMedium,
                             ),
                           ],

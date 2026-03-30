@@ -54,7 +54,8 @@ class StorageService {
 
   Future<List<ContactModel>> getTrustedContacts() async {
     final prefs = await _ensurePrefs();
-    final rawContacts = prefs.getStringList(_contactsKey) ?? <String>[];
+    final storageKey = await _resolveContactsKey(prefs);
+    final rawContacts = prefs.getStringList(storageKey) ?? <String>[];
     return rawContacts
         .map(
           (item) =>
@@ -65,10 +66,11 @@ class StorageService {
 
   Future<void> saveTrustedContacts(List<ContactModel> contacts) async {
     final prefs = await _ensurePrefs();
+    final storageKey = await _resolveContactsKey(prefs);
     final serialized = contacts
         .map((contact) => jsonEncode(contact.toJson()))
         .toList();
-    await prefs.setStringList(_contactsKey, serialized);
+    await prefs.setStringList(storageKey, serialized);
   }
 
   Future<bool> getBoolPreference(
@@ -92,6 +94,27 @@ class StorageService {
 
   Future<SharedPreferences> _ensurePrefs() async {
     return _prefs ??= await SharedPreferences.getInstance();
+  }
+
+  Future<String> _resolveContactsKey(SharedPreferences prefs) async {
+    final currentUser = await getCurrentUser();
+    final userId = currentUser?.id;
+    if (userId == null || userId.isEmpty) {
+      return _contactsKey;
+    }
+
+    final scopedKey = '$_contactsKey:$userId';
+    final hasScopedContacts = prefs.containsKey(scopedKey);
+    final hasLegacyContacts = prefs.containsKey(_contactsKey);
+    if (!hasScopedContacts && hasLegacyContacts) {
+      final legacyContacts = prefs.getStringList(_contactsKey);
+      if (legacyContacts != null && legacyContacts.isNotEmpty) {
+        await prefs.setStringList(scopedKey, legacyContacts);
+      }
+      await prefs.remove(_contactsKey);
+    }
+
+    return scopedKey;
   }
 
   ThemeMode _deserializeThemeMode(String? raw) {

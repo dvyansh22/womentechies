@@ -58,8 +58,8 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 
   void _fillDemoAccess() {
-    _identifierController.text = 'demo@suraksha.app';
-    _passwordController.text = 'safety123';
+    _identifierController.text = 'demo@example.com';
+    _passwordController.text = 'demo123';
   }
 
   @override

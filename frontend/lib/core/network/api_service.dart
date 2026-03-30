@@ -6,20 +6,33 @@ class ApiService {
 
   final ApiClient client;
 
+  Future<Map<String, dynamic>> register(Map<String, dynamic> payload) async {
+    final response = await client.post(ApiEndpoints.register, body: payload);
+    return _asMap(response);
+  }
+
+  Future<Map<String, dynamic>> login(Map<String, dynamic> payload) async {
+    final response = await client.post(ApiEndpoints.login, body: payload);
+    return _asMap(response);
+  }
+
   Future<Map<String, dynamic>> triggerSos(Map<String, dynamic> payload) async {
     final response = await client.post(ApiEndpoints.sos, body: payload);
     return _asMap(response);
   }
 
-  Future<Map<String, dynamic>> submitReport(
-    Map<String, dynamic> payload,
-  ) async {
+  Future<Map<String, dynamic>> submitReport(Map<String, dynamic> payload) async {
     final response = await client.post(ApiEndpoints.report, body: payload);
     return _asMap(response);
   }
 
-  Future<Map<String, dynamic>> fetchSafetyScore() async {
-    final response = await client.get(ApiEndpoints.safetyScore);
+  Future<Map<String, dynamic>> fetchSafetyScore({
+    required double latitude,
+    required double longitude,
+  }) async {
+    final response = await client.get(
+      '${ApiEndpoints.safetyScore}?lat=$latitude&lng=$longitude',
+    );
     return _asMap(response);
   }
 
@@ -28,15 +41,19 @@ class ApiService {
     return _asMap(response);
   }
 
-  Future<List<Map<String, dynamic>>> fetchNotifications() async {
-    final response = await client.get(ApiEndpoints.notifications);
-    if (response is List) {
-      return response
-          .whereType<Map>()
-          .map((item) => item.cast<String, dynamic>())
-          .toList();
-    }
-    return <Map<String, dynamic>>[];
+  Future<Map<String, dynamic>> deleteContact(int contactId) async {
+    final response = await client.delete('${ApiEndpoints.contacts}/$contactId');
+    return _asMap(response);
+  }
+
+  Future<Map<String, dynamic>> fetchNotifications({required int userId}) async {
+    final response = await client.get('${ApiEndpoints.notifications}?user_id=$userId');
+    return _asMap(response);
+  }
+
+  Future<Map<String, dynamic>> markNotificationRead({required String notificationId}) async {
+    final response = await client.post('${ApiEndpoints.notifications}/$notificationId/read');
+    return _asMap(response);
   }
 
   Map<String, dynamic> _asMap(dynamic response) {

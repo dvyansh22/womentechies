@@ -26,12 +26,14 @@ class SosRepository {
   }) async {
     try {
       final response = await apiService.triggerSos(payload);
+      final data = _extractMap(response['data']);
+      final sosEvent = _extractMap(data['sos_event']);
       return SosDispatchResponse(
         success: true,
         message:
             response['message']?.toString() ??
             'SOS shared with the emergency response channel.',
-        ticketId: response['ticketId']?.toString(),
+        ticketId: sosEvent['id']?.toString(),
         usedOfflineFallback: false,
       );
     } on ApiException {
@@ -51,17 +53,44 @@ class SosRepository {
     }
   }
 
-  Future<ContactModel> saveEmergencyContact(ContactModel contact) async {
+  Future<ContactModel> saveEmergencyContact(
+    ContactModel contact, {
+    required int userId,
+  }) async {
     try {
-      final response = await apiService.saveContact(contact.toJson());
-      if (response.isEmpty) {
+      final response = await apiService.saveContact({
+        'user_id': userId,
+        'contact_phone': contact.phone,
+        'contact_name': contact.name,
+      });
+      final data = _extractMap(response['data']);
+      if (data.isEmpty) {
         return contact;
       }
-      return ContactModel.fromJson({...contact.toJson(), ...response});
+      return ContactModel.fromJson({...contact.toJson(), ...data});
     } on ApiException {
       return contact;
     } on Exception {
       return contact;
     }
+  }
+
+  Future<void> deleteEmergencyContact(ContactModel contact) async {
+    final contactId = int.tryParse(contact.id);
+    if (contactId == null) {
+      return;
+    }
+
+    await apiService.deleteContact(contactId);
+  }
+
+  Map<String, dynamic> _extractMap(dynamic value) {
+    if (value is Map<String, dynamic>) {
+      return value;
+    }
+    if (value is Map) {
+      return value.cast<String, dynamic>();
+    }
+    return <String, dynamic>{};
   }
 }

@@ -42,7 +42,9 @@ class _NotificationScreenState extends State<NotificationScreen> {
                 label: 'Mark all read',
                 onPressed: provider.notifications.isEmpty
                     ? null
-                    : provider.markAllRead,
+                    : () {
+                        provider.markAllRead();
+                      },
                 expand: false,
                 variant: ButtonVariant.secondary,
               ),

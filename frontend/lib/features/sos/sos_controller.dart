@@ -36,12 +36,13 @@ class SosController {
   Future<SosActionResult> activateSOS({required bool sendSmsFallback}) async {
     final location = await locationService.getCurrentLocation();
     final contacts = await storageService.getTrustedContacts();
+    final currentUser = await storageService.getCurrentUser();
+    final userId = int.tryParse(currentUser?.id ?? '');
 
     final response = await repository.triggerSos(
       payload: {
+        if (userId != null) 'user_id': userId,
         'location': location.toJson(),
-        'triggeredAt': DateTime.now().toIso8601String(),
-        'contacts': contacts.map((contact) => contact.toJson()).toList(),
       },
     );
 
@@ -72,6 +73,15 @@ class SosController {
   }
 
   Future<ContactModel> saveTrustedContact(ContactModel contact) {
-    return repository.saveEmergencyContact(contact);
+    return _saveTrustedContact(contact);
+  }
+
+  Future<ContactModel> _saveTrustedContact(ContactModel contact) async {
+    final currentUser = await storageService.getCurrentUser();
+    final userId = int.tryParse(currentUser?.id ?? '');
+    if (userId == null) {
+      return contact;
+    }
+    return repository.saveEmergencyContact(contact, userId: userId);
   }
 }

@@ -40,13 +40,19 @@ class SafetyScoreModel {
   }
 
   factory SafetyScoreModel.fromJson(Map<String, dynamic> json) {
+    final risk =
+        json['riskLevel']?.toString() ??
+        json['risk_level']?.toString() ??
+        'Moderate';
+
     return SafetyScoreModel(
       zoneName:
           json['zoneName']?.toString() ??
           json['zone']?.toString() ??
+          json['location']?.toString() ??
           'Bengaluru Central',
       score: (json['score'] as num?)?.toDouble() ?? 82,
-      riskLevel: json['riskLevel']?.toString() ?? 'Moderate',
+      riskLevel: risk,
       tips:
           (json['tips'] as List<dynamic>?)
               ?.map((item) => item.toString())
@@ -57,7 +63,9 @@ class SafetyScoreModel {
             'Reach out to trusted contacts before switching routes.',
           ],
       updatedAt:
-          DateTime.tryParse(json['updatedAt']?.toString() ?? '') ??
+          DateTime.tryParse(
+            json['updatedAt']?.toString() ?? json['timestamp']?.toString() ?? '',
+          ) ??
           DateTime.now(),
     );
   }

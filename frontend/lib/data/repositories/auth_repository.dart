@@ -1,10 +1,16 @@
+import '../../core/network/api_client.dart';
+import '../../core/network/api_service.dart';
 import '../../core/services/storage_service.dart';
 import '../models/user_model.dart';
 
 class AuthRepository {
-  AuthRepository({required this.storageService});
+  AuthRepository({
+    required this.storageService,
+    required this.apiService,
+  });
 
   final StorageService storageService;
+  final ApiService apiService;
 
   Future<UserModel?> restoreSession() {
     return storageService.getCurrentUser();
@@ -14,18 +20,12 @@ class AuthRepository {
     required String identifier,
     required String password,
   }) async {
-    await Future<void>.delayed(const Duration(milliseconds: 450));
+    final response = await apiService.login({
+      'identifier': identifier.trim(),
+      'password': password,
+    });
 
-    final sanitized = identifier.trim();
-    final isEmail = sanitized.contains('@');
-    final cleanPhone = sanitized.replaceAll(RegExp(r'\D'), '');
-    final user = UserModel(
-      id: 'user-${DateTime.now().microsecondsSinceEpoch}',
-      fullName: isEmail ? _displayNameFromEmail(sanitized) : 'Suraksha Member',
-      email: isEmail ? sanitized : '',
-      phone: isEmail ? '+91 9999999999' : cleanPhone,
-    );
-
+    final user = _userFromEnvelope(response);
     await storageService.saveCurrentUser(user);
     return user;
   }
@@ -36,15 +36,14 @@ class AuthRepository {
     required String phone,
     required String password,
   }) async {
-    await Future<void>.delayed(const Duration(milliseconds: 550));
+    final response = await apiService.register({
+      'name': fullName.trim(),
+      'email': email.trim(),
+      'phone': phone.trim(),
+      'password': password,
+    });
 
-    final user = UserModel(
-      id: 'user-${DateTime.now().microsecondsSinceEpoch}',
-      fullName: fullName.trim(),
-      email: email.trim(),
-      phone: phone.trim(),
-    );
-
+    final user = _userFromEnvelope(response);
     await storageService.saveCurrentUser(user);
     return user;
   }
@@ -53,18 +52,14 @@ class AuthRepository {
     return storageService.clearCurrentUser();
   }
 
-  String _displayNameFromEmail(String email) {
-    final raw = email.split('@').first.replaceAll(RegExp(r'[._-]'), ' ').trim();
-    if (raw.isEmpty) {
-      return 'Suraksha Member';
+  UserModel _userFromEnvelope(Map<String, dynamic> response) {
+    final data = response['data'];
+    if (data is Map<String, dynamic>) {
+      return UserModel.fromJson(data);
     }
-    return raw
-        .split(' ')
-        .where((part) => part.isNotEmpty)
-        .map(
-          (part) =>
-              '${part[0].toUpperCase()}${part.substring(1).toLowerCase()}',
-        )
-        .join(' ');
+    if (data is Map) {
+      return UserModel.fromJson(data.cast<String, dynamic>());
+    }
+    throw ApiException(message: 'Invalid auth response.', statusCode: 500);
   }
 }

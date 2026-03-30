@@ -34,6 +34,8 @@ class ContactModel {
       'id': id,
       'name': name,
       'phone': phone,
+      'contact_name': name,
+      'contact_phone': phone,
       'relationship': relationship,
       'isPrimary': isPrimary,
     };
@@ -42,8 +44,14 @@ class ContactModel {
   factory ContactModel.fromJson(Map<String, dynamic> json) {
     return ContactModel(
       id: json['id']?.toString() ?? '',
-      name: json['name']?.toString() ?? '',
-      phone: json['phone']?.toString() ?? '',
+      name:
+          json['name']?.toString() ??
+          json['contact_name']?.toString() ??
+          '',
+      phone:
+          json['phone']?.toString() ??
+          json['contact_phone']?.toString() ??
+          '',
       relationship: json['relationship']?.toString() ?? 'Trusted contact',
       isPrimary: json['isPrimary'] == true,
     );

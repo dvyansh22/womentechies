@@ -44,6 +44,8 @@ class _AddContactScreenState extends State<AddContactScreen> {
 
     setState(() => _isSaving = true);
     final storage = StorageService.instance;
+    final currentUser = await storage.getCurrentUser();
+    final userId = int.tryParse(currentUser?.id ?? '');
     final existingContacts = await storage.getTrustedContacts();
     final contact = ContactModel(
       id: 'contact-${DateTime.now().microsecondsSinceEpoch}',
@@ -53,7 +55,9 @@ class _AddContactScreenState extends State<AddContactScreen> {
       isPrimary: _isPrimary,
     );
 
-    final syncedContact = await _repository.saveEmergencyContact(contact);
+    final syncedContact = userId == null
+        ? contact
+        : await _repository.saveEmergencyContact(contact, userId: userId);
     final updated = existingContacts
         .map((item) => _isPrimary ? item.copyWith(isPrimary: false) : item)
         .toList();

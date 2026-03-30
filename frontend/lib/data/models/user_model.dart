@@ -49,6 +49,7 @@ class UserModel {
   Map<String, dynamic> toJson() {
     return {
       'id': id,
+      'name': fullName,
       'fullName': fullName,
       'email': email,
       'phone': phone,
@@ -59,7 +60,10 @@ class UserModel {
   factory UserModel.fromJson(Map<String, dynamic> json) {
     return UserModel(
       id: json['id']?.toString() ?? '',
-      fullName: json['fullName']?.toString() ?? 'Suraksha User',
+      fullName:
+          json['fullName']?.toString() ??
+          json['name']?.toString() ??
+          'Suraksha User',
       email: json['email']?.toString() ?? '',
       phone: json['phone']?.toString() ?? '',
       isDemoUser: json['isDemoUser'] == true,

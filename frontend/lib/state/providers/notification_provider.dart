@@ -37,7 +37,8 @@ class NotificationProvider extends ChangeNotifier {
     }
   }
 
-  void markAllRead() {
+  Future<void> markAllRead() async {
+    await controller.markAllRead(_notifications);
     _notifications = _notifications
         .map((notification) => notification.copyWith(isRead: true))
         .toList();
