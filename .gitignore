@@ -1,0 +1,23 @@
+# Flutter
+frontend/.dart_tool/
+frontend/.idea/
+frontend/build/
+frontend/.packages
+frontend/pubspec.lock
+
+# Android
+frontend/android/.gradle/
+frontend/android/app/build/
+
+# iOS
+frontend/ios/Pods/
+frontend/ios/.symlinks/
+
+# Python
+backend/venv/
+backend/__pycache__/
+backend/*.pyc
+
+# General
+.DS_Store
+.env

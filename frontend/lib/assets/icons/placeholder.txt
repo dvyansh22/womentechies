@@ -1,0 +1,1 @@
+Add app-specific SVGs or PNG icons here for launcher, map pins, and emergency states.
